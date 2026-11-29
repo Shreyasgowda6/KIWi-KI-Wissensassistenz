@@ -54,47 +54,12 @@ KIWi-KI-Wissensassistenz/
 ├── data/              # Source CSV data
 ├── chroma_db/         # Persistent vector database
 ├── docs/              # Project documentation
-├── scraper.py         # THWS crawling, validation and JSONL/CSV export
-├── scraper_urls.txt   # Starting URLs for the scraper
 ├── ingest.py          # Document processing and indexing
 ├── rag.py             # Retrieval and answer generation
 ├── config.py          # Model and application settings
 ├── requirements.txt   # Python dependencies
 └── README.md          # Project documentation
 ```
-
-## Scraping THWS websites
-
-Use the `scraping` branch and install dependencies in a virtual environment:
-
-```bash
-git switch scraping
-python -m venv .venv
-```
-
-Activate it with `.venv\Scripts\Activate.ps1` on Windows PowerShell, or
-`source .venv/bin/activate` on macOS/Linux, then run `python -m pip install -r requirements.txt`.
-Scraping does not require Ollama or a running KIWi index.
-
-Edit `scraper_urls.txt` to choose websites (one HTTPS URL per line), then run:
-
-```bash
-python scraper.py
-```
-
-Each run saves `records.jsonl`, validated `records.csv`, and `crawl.log` in a new
-dated folder under `scraped/`. Previous runs are preserved. CSV output is compatible
-with KIWi ingestion; review it before copying it into `data/` and running `ingest.py`.
-Check setup without downloading pages with `python scraper.py --check`.
-
-The scraper follows links within each starting URL's host and section, up to depth 2
-and approximately 100 pages. It respects robots.txt and throttles requests. It extracts
-programme facts, FAQs, or ordinary main-page text when structured records are absent.
-PDFs, JavaScript-rendered content, authenticated pages, and unsupported layouts require
-additional handling. Review `crawl.log` for missing pages and errors.
-Dependencies are included in the existing `requirements.txt`.
-
-Run scraper tests with `python -m unittest discover -s tests -p test_scraping.py`.
 
 ## Prerequisites
 

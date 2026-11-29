@@ -305,7 +305,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
 }
 [data-testid="stSidebarUserContent"] { padding: 0 14px 14px !important; }
 .st-key-kiwi_navigation {
-    height: calc(100vh - 76px); height: calc(100dvh - 76px); min-height: 360px;
+    height: calc(100dvh - 76px); min-height: 360px;
     display: flex; flex-direction: column; gap: 0 !important;
 }
 .st-key-kiwi_nav_top { flex: 0 0 auto; gap: 18px !important; padding: 8px 0 22px; }
@@ -349,12 +349,11 @@ h1, h2, h3 { letter-spacing: -.035em; }
 }
 @media (min-width: 769px) {
     [data-testid="stSidebar"] {
-        position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important;
-        inset: 0 auto 0 0 !important;
+        position: fixed !important; inset: 0 auto 0 0 !important;
         width: 260px !important; min-width: 260px !important; max-width: 260px !important;
         transform: none !important; margin-left: 0 !important;
         display: block !important; visibility: visible !important;
-        z-index: 100; height: 100vh; height: 100dvh;
+        z-index: 100; height: 100dvh;
     }
     [data-testid="stSidebarContent"], [data-testid="stSidebarUserContent"] {
         display: block !important; visibility: visible !important;
@@ -364,18 +363,20 @@ h1, h2, h3 { letter-spacing: -.035em; }
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="collapsedControl"],
     [data-testid="stSidebarResizeHandle"] { display: none !important; }
-    /* The sidebar is fixed (out of the flow), so shift the main area, which also
-       contains the sticky chat composer (stBottom), to its right.
-       Streamlit 1.50 renders it as <section class="stMain"> (no id, and its
-       data-testid changes with the layout), wrapped in a plain div that follows
-       the sidebar; target that sibling so the composer moves with it. */
-    [data-testid="stAppViewContainer"] > [data-testid="stSidebar"] ~ div {
-        margin-left: 260px !important;
-        width: calc(100% - 260px) !important; max-width: calc(100% - 260px) !important;
-        min-width: 0 !important;
+    /* Offset the common parent of the header, main area, and composer.
+       Offsetting only stMain leaves Streamlit's wide-mode shell underneath
+       the fixed sidebar. */
+    [data-testid="stAppViewContainer"] > div:has(> main#stMain) {
+        position: fixed !important;
+        top: 0; bottom: 0; left: 260px; right: 0;
+        width: auto !important; min-width: 0 !important;
+        margin: 0 !important; overflow: hidden;
+    }
+    main#stMain {
+        margin-left: 0 !important; width: 100% !important; min-width: 0;
     }
     [data-testid="stSidebarUserContent"] { padding-top: 24px !important; }
-    .st-key-kiwi_navigation { height: calc(100vh - 40px); height: calc(100dvh - 40px); }
+    .st-key-kiwi_navigation { height: calc(100dvh - 40px); }
 }
 
 /* Match the header, conversation canvas, and pinned composer gutters. */
@@ -395,7 +396,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
 }
 [data-testid="stSidebar"] button[kind] p { text-align: left !important; }
 /* Explicit viewport regions avoid relying on Streamlit's nested flex wrappers. */
-.st-key-kiwi_nav_history { height: calc(100vh - 340px); height: calc(100dvh - 340px); min-height: 100px; overflow-y: auto; }
+.st-key-kiwi_nav_history { height: calc(100dvh - 340px); min-height: 100px; overflow-y: auto; }
 
 
 @media (max-width: 640px) {
@@ -414,7 +415,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
 [data-testid="stSidebarContent"], [data-testid="stSidebarUserContent"] {
     overflow: hidden !important;
 }
-.st-key-kiwi_nav_history { max-height: calc(100vh - 300px); max-height: calc(100dvh - 300px); }
+.st-key-kiwi_nav_history { max-height: calc(100dvh - 300px); }
 @media (max-width: 768px) {
     .kiwi-nav-footer { position: absolute; left: 14px; right: 14px; width: auto; }
 }
