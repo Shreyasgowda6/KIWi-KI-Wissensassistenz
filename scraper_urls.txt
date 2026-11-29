@@ -1,6 +1,25 @@
 # Starting pages and sections. Add one THWS HTTPS URL per line.
 # Discovery stays within each host and section listed here.
-https://fiw.thws.de/en/studies/
-https://international.thws.de/en/faqs/
-https://international.thws.de/en/thws-international/ways-to-thws/incoming-full-time-students/application/
-https://www.thws.de/studium-an-der-thws/bewerbung-immatrikulation-pruefungen-praktikum/studiengaenge/artificial-intelligence/
+# Central sites
+https://www.thws.de/
+https://international.thws.de/
+https://itsc.thws.de/
+https://bibliothek.thws.de/
+https://hmz.thws.de/
+https://online.thws.de/
+https://fokusorange.thws.de/
+# Faculties
+https://fang.thws.de/
+https://fas.thws.de/
+https://fab.thws.de/
+https://fe.thws.de/
+https://fg.thws.de/
+https://fiw.thws.de/
+https://fm.thws.de/
+https://business.thws.de/
+https://fwi.thws.de/
+# Institutes / topic sites
+https://bro.thws.de/
+https://ki.thws.de/
+https://robotik.thws.de/
+https://wasserstofftechnik.thws.de/
