@@ -11,6 +11,16 @@ def conversational_reply(text):
     normalized = " ".join(normalized.split())
     greetings = {"hi", "hello", "hey", "hi there", "hello there"}
     german = {"hallo", "guten morgen", "guten tag", "guten abend", "moin", "servus"}
+    # Stretched greetings ("hii", "heyyy", "hallooo") -> base form, only if that is a greeting.
+    collapsed = re.sub(r"(\w)\1+$", r"\1", normalized)
+    if normalized not in greetings | german and collapsed in greetings | german:
+        normalized = collapsed
+    # Misspelled greetings by shape, not similarity (fuzzy matching would turn "help" into "hello"):
+    # hello/hallo-like (hloo, helo, hallo, halo, hellooo), hey-like (heyy), hi-like (hai, hii).
+    if normalized not in greetings | german:
+        first, _, rest = normalized.partition(" ")
+        if rest in ("", "there") and re.fullmatch(r"h+[aeiou]*l+[aeiou]*o+|h+e+y+|h+[ae]?i+", first):
+            normalized = "hallo" if re.fullmatch(r"h+a+l+o+", first) else "hi"
     if normalized in greetings | german:
         return {
             "content": "Hallo! Wie kann ich dir bei Fragen zur THWS helfen?" if normalized in german
@@ -57,6 +67,10 @@ def prepare_response(text, sources):
     """
 
     if not is_no_answer(text):
+        # The prompt requires citing used passages as [n]; an answer citing nothing
+        # (e.g. a reply to a misspelled greeting like "hloo") has no supporting source.
+        if not re.search(r"\[\d+\]|https?://", text):
+            return text, []
         if text.rstrip().endswith("?") and re.match(
             r"(?:could you|can you|please specify|which faculty|which campus)", text, re.I
         ) and not re.search(r"\[\d+\]|https?://", text):
