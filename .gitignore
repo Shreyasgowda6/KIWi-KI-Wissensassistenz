@@ -4,7 +4,6 @@
 chroma_db/
 .DS_Store
 .env
-scraped/
 logs/
 *.aux
 *.log

@@ -174,12 +174,6 @@ def contextualize_query(query, history):
     return rewritten if rewritten and len(rewritten) <= 1200 else query
 
 
-NO_MATCH_REPLY = ("I couldn't find anything about that in the THWS information. "
-                  "Could you rephrase your question?\n\n"
-                  "Dazu habe ich in den THWS-Informationen nichts gefunden. "
-                  "Kannst du deine Frage anders formulieren?")
-
-
 def answer(query, k=config.TOP_K, history=None):
     social = conversational_reply(query)
     if social:
@@ -189,12 +183,6 @@ def answer(query, k=config.TOP_K, history=None):
     history = recent_history(history)
     search_query = contextualize_query(query, history)
     hits = retrieve(search_query, k)
-    if not hits or hits[0]["distance"] > config.MAX_DISTANCE:
-        # Even the closest passage is unrelated (typos, gibberish): don't let the
-        # model build an answer from it, and don't show unrelated sources.
-        logger.info("No relevant passages (best distance %s > %.2f); asking to rephrase",
-                    f"{hits[0]['distance']:.3f}" if hits else "n/a", config.MAX_DISTANCE)
-        return NO_MATCH_REPLY, []
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
