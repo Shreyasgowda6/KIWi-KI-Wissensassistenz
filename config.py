@@ -14,3 +14,7 @@ COLLECTION = "kiwi"
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 1800))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 200))
 TOP_K = int(os.getenv("TOP_K", 5))
+# Cosine distance of the best match above which nothing relevant was found
+# Measured on the 2026-11-29 index: full questions 0.21-0.43, one-word topics
+# ("Mensa", "WLAN", "bafög") up to 0.48, gibberish ("hloo", "asdf", "lol") 0.51+.
+MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", 0.50))
