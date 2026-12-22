@@ -1,6 +1,6 @@
 import unittest
 
-from response_format import prepare_response, conversational_reply
+from backend.response_format import prepare_response, conversational_reply
 
 
 class ResponseFormatTests(unittest.TestCase):

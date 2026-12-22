@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import scraper as runner
-from scraper import ThwsSpider, export_csv, extract_records, load_records, validate_record
+from ingestion import scraper as runner
+from ingestion.scraper import ThwsSpider, export_csv, extract_records, load_records, validate_record
 
 
 HTML = '''<html lang="en-GB"><head><title>Example degree</title></head><body><main>
@@ -31,7 +31,7 @@ class ScrapingTests(unittest.TestCase):
                     patch.object(runner, "run_crawl", side_effect=fake_crawl), \
                     patch("builtins.print"):
                 self.assertEqual(runner.main(), 0)
-            outputs = list((root / "scraped").glob("*/records.csv"))
+            outputs = list((root / "data" / "raw" / "crawls").glob("*/records.csv"))
             self.assertEqual(len(outputs), 1)
             self.assertIn("Use the portal.", outputs[0].read_text(encoding="utf-8"))
 

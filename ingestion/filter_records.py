@@ -8,7 +8,7 @@ de-duplicates across runs and writes a new folder with:
 
 The raw scraper output is never modified.
 
-Run:  python filter_records.py scraped/<run1> [scraped/<run2> ...] [--out scraped/filtered_x]
+Run:  python -m ingestion.filter_records data/raw/crawls/<run1> [data/raw/crawls/<run2> ...] [--out data/raw/crawls/filtered_x]
 """
 import argparse
 import json
@@ -19,7 +19,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from scraper import ROOT, content_hash, export_csv, validate_record
+from ingestion.scraper import ROOT, content_hash, export_csv, validate_record
 
 # ---- Rules (edit here) ------------------------------------------------------------------
 # Whole sites that are not student information (magazine, research institutes).
@@ -73,7 +73,7 @@ def iter_records(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("runs", nargs="+", type=Path, help="Scraper run folders (containing records.jsonl)")
-    parser.add_argument("--out", type=Path, help="Output folder (default: scraped/filtered_<timestamp>)")
+    parser.add_argument("--out", type=Path, help="Output folder (default: data/raw/crawls/filtered_<timestamp>)")
     args = parser.parse_args()
 
     inputs = []
@@ -83,7 +83,7 @@ def main():
             print(f"Not found: {path}", file=sys.stderr)
             return 1
         inputs.append(path)
-    out = args.out or ROOT / "scraped" / ("filtered_" + datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
+    out = args.out or ROOT / "data" / "raw" / "crawls" / ("filtered_" + datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
     if out.exists() and any(out.iterdir()):
         print(f"Output folder is not empty: {out}", file=sys.stderr)
         return 1

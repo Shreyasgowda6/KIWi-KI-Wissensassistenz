@@ -3,8 +3,8 @@ import chromadb
 import ollama
 import config
 from time import perf_counter
-from kiwi_logging import logger
-from response_format import prepare_response, is_no_answer, conversational_reply
+from backend.kiwi_logging import logger
+from backend.response_format import prepare_response, is_no_answer, conversational_reply
 
 logger.info("Initializing Ollama client and opening the knowledge index")
 client = ollama.Client(host=config.OLLAMA_HOST)
@@ -28,8 +28,8 @@ def validate_csv_metadata(metadata):
     if missing:
         raise RuntimeError(
             "The ChromaDB index is from the previous data format and cannot be "
-            "used with CSV data. Rebuild it by running `python ingest.py`, then "
-            "restart with `python rag.py`."
+            "used with CSV data. Rebuild it by running `python -m ingestion.ingest`, then "
+            "restart with `python -m backend.rag`."
         )
 
 
