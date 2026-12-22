@@ -207,7 +207,9 @@ Done. Stored in ChromaDB: 995 chunks
 
 The exact numbers depend on the CSV records and their lengths.
 
-**Important:** The current ingestion script rebuilds the collection when it runs. Make sure the source CSV files and configuration are correct before running it.
+**Incremental ingestion:** Each run skips chunks already present in ChromaDB and embeds only new chunks, in batches of 32. Each completed batch is saved immediately, so restarting after an interruption skips saved chunks.
+
+Records removed from the CSV files remain in the index. Edited content is added as a new version while the old chunks remain. The index can therefore grow over time. Keep the same embedding model when adding data to an existing index.
 
 ### Step 2: Start KIWi
 

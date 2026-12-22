@@ -4,7 +4,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent
 
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
+# LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
+LLM_MODEL = os.getenv("LLM_MODEL", "qwen3.5:9b")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "bge-m3")
 
 DATA_DIR = Path(os.getenv("DATA_DIR", str(PROJECT_ROOT / "data" / "processed")))

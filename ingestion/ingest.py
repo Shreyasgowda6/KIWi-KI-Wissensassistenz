@@ -113,21 +113,34 @@ def build_index():
     chunks, total, records = build_chunks()
     print(f"{total} chunks from {records} CSV records")
 
-    client = ollama.Client(host=config.OLLAMA_HOST)
     db = chromadb.PersistentClient(path=config.CHROMA_DIR)
-    try:
-        db.delete_collection(config.COLLECTION)   # rebuild from scratch every run
-    except Exception:
-        pass
-    col = db.create_collection(config.COLLECTION, metadata={"hnsw:space": "cosine"})
+    col = db.get_or_create_collection(
+        config.COLLECTION, metadata={"hnsw:space": "cosine"}
+    )
 
-    ids = list(chunks.keys())
-    B = 32                                         # embed 32 chunks per request
-    for s in range(0, len(ids), B):
-        batch_ids = ids[s:s + B]
+    # Check content hashes in manageable requests. Existing entries are retained,
+    # including records that have disappeared from the CSV files.
+    ids = list(chunks)
+    existing = set()
+    lookup_size = 1000
+    for start in range(0, len(ids), lookup_size):
+        found = col.get(ids=ids[start:start + lookup_size], include=[])
+        existing.update(found["ids"])
+    pending = [chunk_id for chunk_id in ids if chunk_id not in existing]
+    print(f"Already indexed: {len(existing)}; new chunks: {len(pending)}", flush=True)
+    if not pending:
+        print("Done. No new chunks to embed.")
+        return
+
+    client = ollama.Client(host=config.OLLAMA_HOST)
+    batch_size = 32
+    for start in range(0, len(pending), batch_size):
+        batch_ids = pending[start:start + batch_size]
         batch = [chunks[i] for i in batch_ids]
         emb = client.embed(model=config.EMBED_MODEL,
                            input=[c["text"] for c in batch])["embeddings"]
+        if len(emb) != len(batch):
+            raise RuntimeError("Embedding count does not match the batch size.")
         col.add(
             ids=batch_ids,
             embeddings=emb,
@@ -137,8 +150,9 @@ def build_index():
                         "source_last_verified": c["source_last_verified"]}
                        for c in batch],
         )
-        print(f"indexed {min(s + B, len(ids))}/{len(ids)}")
-    print("Done. Stored in ChromaDB:", col.count(), "chunks")
+        # Chroma persists each batch. On restart its IDs will be skipped.
+        print(f"indexed {min(start + batch_size, len(pending))}/{len(pending)} new chunks", flush=True)
+    print("Done. Total chunks in ChromaDB:", col.count())
 
 
 if __name__ == "__main__":
