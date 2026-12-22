@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from intent_classifier import classify_intent
+from backend.intent_classifier import classify_intent
 
 
 class IntentClassifierTests(unittest.TestCase):

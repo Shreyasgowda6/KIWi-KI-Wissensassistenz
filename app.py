@@ -6,28 +6,27 @@ import html
 import importlib
 import re
 from time import perf_counter, sleep
-from kiwi_logging import logger
-from response_format import conversational_reply
+from backend.kiwi_logging import logger
+from backend.response_format import conversational_reply
 from pathlib import Path
 from uuid import uuid4
 from urllib.parse import urlparse
 
 import streamlit as st
 
-THWS_LOGO = Path(__file__).parent / "images" / "thws_logo.png"
+THWS_LOGO = Path(__file__).parent / "frontend" / "images" / "thws_logo.png"
 AVATARS = {
-    "default": Path(__file__).parent / "images" / "KIWi_Avatar.png",
-    "greeting": Path(__file__).parent / "images" / "KIWI_Waving.png",
-    "loading": Path(__file__).parent / "images" / "KIWi_Meditating.png",
-    "answer": Path(__file__).parent / "images" / "KIWi_Holding_book.png",
+    "default": Path(__file__).parent / "frontend" / "images" / "KIWi_Avatar.png",
+    "greeting": Path(__file__).parent / "frontend" / "images" / "KIWI_Waving.png",
+    "loading": Path(__file__).parent / "frontend" / "images" / "KIWi_Meditating.png",
+    "answer": Path(__file__).parent / "frontend" / "images" / "KIWi_Holding_book.png",
 }
 
 
 @st.cache_resource(show_spinner=False)
 def load_backend(revision):
     """Refresh imported backend code when its source changes during development."""
-    import response_format
-    import rag
+    from backend import response_format, rag
 
     importlib.reload(response_format)
     backend = importlib.reload(rag)
@@ -38,7 +37,7 @@ def load_backend(revision):
 def backend_revision():
     root = Path(__file__).parent
     return hashlib.sha256(
-        (root / "rag.py").read_bytes() + (root / "response_format.py").read_bytes()
+        (root / "backend" / "rag.py").read_bytes() + (root / "backend" / "response_format.py").read_bytes()
     ).hexdigest()
 
 
@@ -63,7 +62,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-st.markdown(f"<style>{(Path(__file__).parent / 'assets' / 'kiwi.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+st.markdown(f"<style>{(Path(__file__).parent / 'frontend' / 'kiwi.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
 st.session_state.setdefault("messages", [])
 st.session_state.setdefault("chats", {})

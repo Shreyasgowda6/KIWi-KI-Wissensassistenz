@@ -1,6 +1,6 @@
 # KIWi — Example Questions
 
-Use these questions to check retrieval and answers against the current `data/Data.csv` collection. The CSV covers study and exam administration, applications and enrolment, CampusPortal workflows, IT services, student support, research, international study, and further education.
+Use these questions to check retrieval and answers against the current `data/processed/Data.csv` collection. The CSV covers study and exam administration, applications and enrolment, CampusPortal workflows, IT services, student support, research, international study, and further education.
 
 ## 1. Applications and enrolment
 

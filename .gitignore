@@ -10,3 +10,6 @@ logs/
 *.log
 *.out
 tmp/pdfs/*.png
+
+# Generated crawl runs
+data/raw/crawls/

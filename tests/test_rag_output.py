@@ -5,7 +5,7 @@ import chromadb
 
 with patch.object(chromadb, "PersistentClient") as persistent_client:
     persistent_client.return_value.get_collection.return_value = Mock()
-    import rag
+    from backend import rag
 
 
 class RagOutputTests(unittest.TestCase):

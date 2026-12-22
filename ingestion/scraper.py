@@ -1,4 +1,4 @@
-"""THWS scraping pipeline. Run: python scraper.py  (see --help for options)"""
+"""THWS scraping pipeline. Run: python -m ingestion.scraper  (see --help for options)"""
 import argparse
 import csv
 import hashlib
@@ -17,8 +17,8 @@ from scrapy.crawler import CrawlerProcess
 from scrapy.spidermiddlewares.httperror import HttpError
 
 
-ROOT = Path(__file__).resolve().parent
-URLS = ROOT / "scraper_urls.txt"
+ROOT = Path(__file__).resolve().parent.parent
+URLS = Path(__file__).resolve().with_name("scraper_urls.txt")
 DEFAULT_DEPTH = 2
 DEFAULT_MAX_PAGES = 100
 _CONTACT = os.getenv("KIWI_SCRAPER_CONTACT", "").strip()  # e.g. a project URL or contact address
@@ -552,7 +552,7 @@ def run_crawl(jsonl, log):
     if options["cache"]:
         # Re-runs while tuning extraction are served locally instead of hitting THWS again.
         settings.update({"HTTPCACHE_ENABLED": True, "HTTPCACHE_EXPIRATION_SECS": 24 * 3600,
-                         "HTTPCACHE_DIR": str(ROOT / "scraped" / ".httpcache"),
+                         "HTTPCACHE_DIR": str(ROOT / "data" / "raw" / "crawls" / ".httpcache"),
                          "HTTPCACHE_IGNORE_HTTP_CODES": [429, 500, 502, 503, 504]})
     process = CrawlerProcess(settings)
     crawler = process.create_crawler(ThwsSpider)
@@ -626,13 +626,13 @@ def main():
                         help="Page limit for each host, e.g. www.thws.de (0 = unlimited)")
     parser.add_argument("--no-follow", action="store_true", help="Only scrape the seed URLs")
     parser.add_argument("--cache", action="store_true", help="Cache responses for 24h (for development)")
-    parser.add_argument("--out", type=Path, help="Output root folder (default: scraped/)")
+    parser.add_argument("--out", type=Path, help="Output root folder (default: data/raw/crawls/)")
     args = parser.parse_args()
     if args.depth < 0 or args.max_pages < 0 or args.max_pages_per_site < 0:
         print("Setup error: --depth and page limits must be >= 0", file=sys.stderr)
         return 1
     urls_file = (args.urls_file or URLS).resolve()
-    out_root = args.out or ROOT / "scraped"
+    out_root = args.out or ROOT / "data" / "raw" / "crawls"
     try:
         spider = ThwsSpider(urls_file=str(urls_file), follow="false" if args.no_follow else "true")
     except (OSError, ValueError) as error:

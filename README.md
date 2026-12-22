@@ -50,25 +50,29 @@ The architecture and technology choices are preliminary and will be refined duri
 ## Project Structure
 
 ```text
-KIWi-KI-Wissensassistenz/
-├── data/              # Source CSV data
-├── chroma_db/         # Persistent vector database
-├── docs/              # Project documentation
-├── scraper.py         # THWS crawling, validation and JSONL/CSV export
-├── scraper_urls.txt   # Starting URLs for the scraper
-├── ingest.py          # Document processing and indexing
-├── rag.py             # Retrieval and answer generation
-├── config.py          # Model and application settings
-├── requirements.txt   # Python dependencies
-└── README.md          # Project documentation
+KIWi/
+├── app.py                 # Streamlit entry point
+├── config.py              # Model and path settings
+├── backend/               # Retrieval, answers and conversation handling
+├── frontend/              # Styles and images
+├── ingestion/             # Scraping, filtering and indexing
+├── data/
+│   ├── raw/               # Crawl output
+│   ├── processed/         # CSV files used for indexing
+│   └── documents/         # Reference PDFs
+├── tests/
+├── docs/                  # Project documents, paper and poster
+├── .streamlit/            # Streamlit settings
+└── requirements.txt
 ```
+
+The generated `chroma_db/` index stays at the project root and is excluded from Git.
 
 ## Scraping THWS websites
 
-Use the `scraping` branch and install dependencies in a virtual environment:
+Install dependencies in a virtual environment from the project root:
 
 ```bash
-git switch scraping
 python -m venv .venv
 ```
 
@@ -76,16 +80,16 @@ Activate it with `.venv\Scripts\Activate.ps1` on Windows PowerShell, or
 `source .venv/bin/activate` on macOS/Linux, then run `python -m pip install -r requirements.txt`.
 Scraping does not require Ollama or a running KIWi index.
 
-Edit `scraper_urls.txt` to choose websites (one HTTPS URL per line), then run:
+Edit `ingestion/scraper_urls.txt` to choose websites (one HTTPS URL per line), then run:
 
 ```bash
-python scraper.py
+python -m ingestion.scraper
 ```
 
 Each run saves `records.jsonl`, validated `records.csv`, and `crawl.log` in a new
-dated folder under `scraped/`. Previous runs are preserved. CSV output is compatible
-with KIWi ingestion; review it before copying it into `data/` and running `ingest.py`.
-Check setup without downloading pages with `python scraper.py --check`.
+dated folder under `data/raw/crawls/`. Previous runs are preserved. CSV output is compatible
+with KIWi ingestion; review it before copying it into `data/processed/` and running `python -m ingestion.ingest`.
+Check setup without downloading pages with `python -m ingestion.scraper --check`.
 
 The scraper follows links within each starting URL's host and section, up to depth 2
 and approximately 100 pages. It respects robots.txt and throttles requests. It extracts
@@ -163,15 +167,15 @@ ChromaDB location, chunking settings, and number of retrieved passages.
 
 ### 5. Add CSV data
 
-Place the approved CSV files you want KIWi to search inside the `data/` directory.
+Place the approved CSV files you want KIWi to search inside the `data/processed/` directory.
 The ingestion script reads the question, answer, key fact, evidence, and source
 fields from each record. It uses UTF-8 CSV files (including files with a UTF-8 BOM).
-PDF files in `data/` are not used by the current ingestion script.
+PDF files in `data/documents/` are not used by the current ingestion script.
 
 For example:
 
 ```text
-data/
+data/processed/
 └── Data.csv
 ```
 
@@ -184,7 +188,7 @@ Use only data that is permitted for your intended development and deployment env
 Whenever you add or update source CSV files, run:
 
 ```bash
-python3 ingest.py
+python3 -m ingestion.ingest
 ```
 
 The ingestion script combines each CSV record's question, answer, evidence, and
@@ -207,13 +211,13 @@ The exact numbers depend on the CSV records and their lengths.
 
 ### Step 2: Start KIWi
 
-Run the following command:
+For the web interface, run:
 
 ```bash
-python3 rag.py
+python3 -m streamlit run app.py
 ```
 
-The assistant starts in interactive terminal mode.
+For the terminal interface, run `python3 -m backend.rag`.
 
 Example:
 
@@ -256,13 +260,13 @@ Typing `exit` or `quit` ends the session.
 To inspect the retrieved document chunks without generating an LLM answer, run:
 
 ```bash
-python3 rag.py --chunks
+python3 -m backend.rag --chunks
 ```
 
 To test retrieval for a particular question:
 
 ```bash
-python3 rag.py --chunks "What is the deadline for HAW-ForschungsSchub?"
+python3 -m backend.rag --chunks "What is the deadline for HAW-ForschungsSchub?"
 ```
 
 This mode helps investigate whether the correct document passages are being retrieved.
@@ -310,7 +314,7 @@ python3 -m pip install -r requirements.txt
 Run CSV ingestion first:
 
 ```bash
-python3 ingest.py
+python3 -m ingestion.ingest
 ```
 
 **Poor or irrelevant answers**
